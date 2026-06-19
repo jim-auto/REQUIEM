@@ -2,9 +2,22 @@
 
 雪の大聖堂を歩き、三つの残響を集め、最後に「保存・継承・鎮送」を選ぶ短い縦切り試作です。
 
+## 2つの版
+
+| 版 | 入口 | 描画 |
+|---|---|---|
+| **3D版** | `index.html` | Three.js WebGPU / WebGL 2 |
+| **2Dドット絵版** | `index-2d.html` | Canvas 2D（320×180、Three.js不要） |
+
+2D版は同じストーリー・操作・音響を、見下ろし型ドット絵で遊べます。柱・壁の当たり判定、Yソート、ミニマップ（M）、聴祷の視覚ガイド、結末ごとの雨/雪演出を含みます。
+
+![REQUIEM 2Dドット絵版 — 雪の大聖堂](./docs/2d-screenshot.png)
+
+*2D版のゲーム画面。中央通路、残響、ミニマップ、忘れ雪が確認できます。*
+
 - 外部3Dモデル・画像・音源なし
-- Three.js `WebGPURenderer`
-- WebGPUが使えない環境ではWebGL 2へフォールバック
+- Three.js `WebGPURenderer`（3D版）
+- WebGPUが使えない環境ではWebGL 2へフォールバック（3D版）
 - 鐘・ドローン・簡易合唱はWeb Audio APIで実時間生成
 - ビルド工程なし
 - GitHub Pagesへそのまま配置可能
@@ -32,10 +45,18 @@ python3 -m http.server 8080
 ブラウザで次を開きます。
 
 ```text
-http://localhost:8080
+http://localhost:8080          # 3D版
+http://localhost:8080/index-2d.html  # 2Dドット絵版
 ```
 
 Node.jsがある場合は、任意の静的サーバーでも動きます。
+
+2D版スクリーンショットを更新する場合:
+
+```bash
+python -m http.server 8080
+node scripts/capture-2d-screenshot.mjs
+```
 
 ## GitHub Pagesへ公開する
 
@@ -50,9 +71,12 @@ Node.jsがある場合は、任意の静的サーバーでも動きます。
 
 ## 内容
 
-- `index.html`：UIと画面構造
+- `index.html` / `index-2d.html`：UIと画面構造（3D版 / 2D版）
 - `styles.css`：タイトル、HUD、字幕、選択画面
-- `main.js`：大聖堂、雪、移動、記憶イベント、音、三つの結末
+- `main.js`：3D大聖堂、雪、移動、記憶イベント、音、三つの結末
+- `main-2d.js`：2Dドット絵大聖堂、同上のゲームプレイ
+- `docs/2d-screenshot.png`：README用の2D版スクリーンショット
+- `scripts/capture-2d-screenshot.mjs`：上記画像の再生成スクリプト
 - `vendor/`：Three.js 0.184.0の配布ファイルとライセンス
 - `REQUIEM_GDD_JA.md`：世界観、ゲームシステム、イベント20件、ラスト5案、制作スコープ
 - `.nojekyll`：GitHub Pagesで静的ファイルをそのまま扱うための空ファイル
