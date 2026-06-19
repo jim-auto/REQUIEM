@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1119" />
+  <meta name="description" content="REQUIEM — 白の余白。Three.js WebGPUで動く短いゴシック・ナラティブ試作。" />
+  <title>REQUIEM — 白の余白</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="app" aria-label="REQUIEM playable prototype">
+    <canvas id="scene" aria-label="雪の大聖堂を探索する3D画面"></canvas>
+
+    <div id="grain" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="listen-hud" class="hidden" aria-hidden="true">
+      <span></span>
+      <i></i>
+    </div>
+
+    <header id="hud-top" class="hud hidden" aria-live="polite">
+      <div class="brand-small">
+        <span>REQUIEM</span>
+        <small>白の余白 / VERTICAL SLICE 0.1</small>
+      </div>
+      <div id="renderer-badge" class="renderer-badge">RENDERER INITIALIZING</div>
+    </header>
+
+    <section id="memory-hud" class="hud hidden" aria-label="集めた残響">
+      <p class="eyebrow">無名譜 — 残響</p>
+      <div class="memory-slots">
+        <div class="memory-slot" data-slot="0"><span>Ⅰ</span><b>空白</b></div>
+        <div class="memory-slot" data-slot="1"><span>Ⅱ</span><b>空白</b></div>
+        <div class="memory-slot" data-slot="2"><span>Ⅲ</span><b>空白</b></div>
+      </div>
+    </section>
+
+    <section id="objective" class="hud hidden" aria-live="polite">
+      <p class="eyebrow">現在の祈り</p>
+      <p id="objective-text">大聖堂に残る三つの残響を見つける</p>
+    </section>
+
+    <div id="crosshair" class="hidden" aria-hidden="true"><span></span></div>
+
+    <section id="interaction" class="hidden" aria-live="polite">
+      <div class="key">E</div>
+      <div>
+        <p id="interaction-title">触れる</p>
+        <small id="interaction-subtitle">残響を聴く</small>
+      </div>
+    </section>
+
+    <section id="caption" class="hidden" aria-live="assertive">
+      <p id="caption-speaker"></p>
+      <blockquote id="caption-text"></blockquote>
+    </section>
+
+    <section id="start-screen" class="screen-panel active" aria-labelledby="title-main">
+      <div class="sigil" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </div>
+      <p class="kicker">A QUIET GOTHIC PILGRIMAGE</p>
+      <h1 id="title-main">REQUIEM</h1>
+      <p class="subtitle">白の余白</p>
+      <p class="premise">世界は死ぬのではない。<br />誰にも思い出されなくなる。</p>
+      <button id="start-button" class="primary-button" type="button">祈りを始める</button>
+      <div class="controls">
+        <span><kbd>W A S D</kbd> 歩く</span>
+        <span><kbd>Mouse</kbd> 見回す</span>
+        <span><kbd>Q</kbd> 聴祷</span>
+        <span><kbd>E</kbd> 綴る / 触れる</span>
+        <span><kbd>Esc</kbd> カーソルを戻す</span>
+      </div>
+      <p class="note">音声を使用します。ヘッドフォン推奨。初回読込には数秒かかる場合があります。</p>
+    </section>
+
+    <button id="resume-button" class="resume hidden" type="button">画面をクリックして旅へ戻る</button>
+
+    <section id="stitch-screen" class="screen-panel hidden" aria-labelledby="stitch-title">
+      <p class="kicker">STITCHING THE ANCHORS</p>
+      <h2 id="stitch-title">綴り合わせ</h2>
+      <p id="stitch-source" class="choice-lead">名・縁・行いのどれを、この人の最後の記憶として無名譜へ載せるか。</p>
+      <div id="stitch-grid" class="stitch-grid">
+        <button type="button" data-anchor="name">
+          <span>名</span>
+          <b></b>
+          <small></small>
+        </button>
+        <button type="button" data-anchor="bond">
+          <span>縁</span>
+          <b></b>
+          <small></small>
+        </button>
+        <button type="button" data-anchor="deed">
+          <span>行い</span>
+          <b></b>
+          <small></small>
+        </button>
+      </div>
+    </section>
+
+    <section id="choice-screen" class="screen-panel hidden" aria-labelledby="choice-title">
+      <p class="kicker">THE FIRST FAREWELL</p>
+      <h2 id="choice-title">三つの残響を、どう終わらせるか</h2>
+      <p class="choice-lead">正解はない。何を残すかによって、この場所の明日が変わる。</p>
+      <div class="choice-grid">
+        <button type="button" data-ending="preserve">
+          <span>Ⅰ</span>
+          <b>名を保存する</b>
+          <small>失われない代わりに、雪は降り続ける。</small>
+        </button>
+        <button type="button" data-ending="inherit" class="recommended">
+          <span>Ⅱ</span>
+          <b>行いとして継ぐ</b>
+          <small>名前を手放し、優しさと技術を生者へ渡す。</small>
+        </button>
+        <button type="button" data-ending="release">
+          <span>Ⅲ</span>
+          <b>静かに鎮送する</b>
+          <small>完全に別れ、世界へ余白を返す。</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="ending-screen" class="screen-panel hidden" aria-labelledby="ending-title">
+      <p id="ending-kicker" class="kicker">REQUIEM</p>
+      <h2 id="ending-title">雨のレクイエム</h2>
+      <p id="ending-copy"></p>
+      <div id="final-line" class="final-line"></div>
+      <button id="restart-button" class="primary-button" type="button">もう一度、鐘を聴く</button>
+    </section>
+
+    <section id="loading-error" class="screen-panel hidden" role="alert">
+      <h2>大聖堂を描けませんでした</h2>
+      <p id="loading-error-text">WebGPUまたはWebGL 2を利用できるブラウザで開いてください。</p>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
